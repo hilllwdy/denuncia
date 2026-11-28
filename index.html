@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>U.S. Department of Justice — Editor de Representação Oficial</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Libre Baskerville / Merriweather (Serif Oficial) & Public Sans / Inter (UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean toolbar icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --doj-navy: #112e51;
+            --doj-navy-dark: #0b2239;
+            --doj-gold: #fdb81e;
+            --doj-gold-muted: #b5892e;
+            --doj-bg: #dce2ea;
+            --doj-border: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--doj-bg);
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Official Document Typography */
+        .doc-serif {
+            font-family: 'Merriweather', 'Libre Baskerville', 'Times New Roman', Georgia, serif;
+        }
+
+        .doc-sans {
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        /* Paper Sheet Styling (Letter / A4 Standard Proportion) */
+        .doj-page {
+            width: 100%;
+            max-width: 816px; /* 8.5in at 96dpi */
+            min-height: 1056px; /* 11in at 96dpi */
+            background-color: #ffffff;
+            margin: 28px auto;
+            padding: 56px 64px 52px 64px;
+            box-shadow: 0 10px 30px -5px rgba(11, 34, 57, 0.22), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+            border-top: 6px solid var(--doj-navy);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .doj-page:focus-within {
+            box-shadow: 0 14px 36px -5px rgba(17, 46, 81, 0.32), 0 0 0 2px rgba(17, 46, 81, 0.18);
+        }
+
+        /* Subtle Top Gold Accent Bar inside Page */
+        .doj-page::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--doj-gold);
+        }
+
+        /* Editable Fields Styling */
+        [contenteditable="true"] {
+            outline: none;
+            border-radius: 3px;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        [contenteditable="true"]:hover {
+            background-color: rgba(17, 46, 81, 0.03);
+        }
+
+        [contenteditable="true"]:focus {
+            background-color: rgba(253, 184, 30, 0.08);
+            box-shadow: 0 0 0 1px rgba(181, 137, 46, 0.45);
+        }
+
+        /* Placeholder for empty contenteditable fields */
+        [contenteditable="true"]:empty::before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            font-style: italic;
+            pointer-events: none;
+        }
+
+        /* Document Body Paragraphs */
+        .doc-body p {
+            margin-bottom: 0.85rem;
+            line-height: 1.65;
+            text-align: justify;
+            font-size: 13.5px;
+            color: #111827;
+        }
+
+        .doc-body ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .doc-body ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .doc-body li {
+            margin-bottom: 0.45rem;
+            line-height: 1.6;
+            text-align: justify;
+            font-size: 13.5px;
+            color: #111827;
+        }
+
+        .section-heading {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--doj-navy);
+            border-bottom: 1.5px solid var(--doj-navy);
+            padding-bottom: 4px;
+            margin-top: 1.35rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-heading:first-child {
+            margin-top: 0;
+        }
+
+        /* Response / Manifestation Block Styling */
+        .response-block {
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--doj-navy);
+            background-color: #f8fafc;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-top: 1.25rem;
+            position: relative;
+        }
+
+        .response-block.defense-theme {
+            border-left-color: #b5892e;
+            background-color: #fffdf7;
+        }
+
+        /* Responsive adjustments for smaller screens */
+        @media (max-width: 850px) {
+            .doj-page {
+                margin: 14px auto;
+                padding: 28px 22px 32px 22px;
+                min-height: auto;
+                border-radius: 0;
+            }
+            .doc-body p, .doc-body li {
+                font-size: 13px;
+                text-align: left;
+            }
+        }
+
+        /* PRINT STYLES — Clean, Exact Official PDF/Paper Output */
+        @media print {
+            @page {
+                size: letter portrait;
+                margin: 0.5in 0.6in;
+            }
+
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            #pages-container {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .doj-page {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 9.8in !important;
+                margin: 0 !important;
+                padding: 16px 20px !important;
+                box-shadow: none !important;
+                border-top: 4px solid #112e51 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .doj-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            [contenteditable="true"]:hover,
+            [contenteditable="true"]:focus {
+                background-color: transparent !important;
+                box-shadow: none !important;
+            }
+
+            [contenteditable="true"]:empty::before {
+                content: "";
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#112e51] selection:text-white">
+
+    <!-- TOP INSTITUTIONAL HEADER & EDITOR TOOLBAR (HIDDEN ON PRINT) -->
+    <header class="no-print sticky top-0 z-50 shadow-md">
+        <!-- DOJ Top Official Banner -->
+        <div class="bg-[#0b2239] text-white px-4 py-2 border-b border-[#fdb81e]/40 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-7 h-7 rounded-full bg-[#112e51] border border-[#fdb81e] flex items-center justify-center text-[#fdb81e] text-xs font-bold shadow-inner">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold tracking-widest uppercase text-[#fdb81e]">U.S. Department of Justice</span>
+                        <span class="hidden sm:inline-block text-[11px] text-slate-300">| Sistema de Redação Oficial &amp; Autos Processuais</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+                <span id="save-status" class="text-emerald-300 flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded">
+                    <i class="fa-solid fa-circle-check text-[10px]"></i>
+                    <span>Rascunho pronto</span>
+                </span>
+                <span id="page-counter-badge" class="bg-[#112e51] border border-slate-600 text-slate-200 px-2.5 py-1 rounded font-medium">
+                    2 Páginas
+                </span>
+            </div>
+        </div>
+
+        <!-- Rich Text & Document Control Toolbar -->
+        <div class="bg-white border-b border-slate-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <!-- Formatting Tools -->
+            <div class="flex flex-wrap items-center gap-1">
+                <div class="flex items-center bg-slate-100 rounded-md p-0.5 border border-slate-200">
+                    <button type="button" onmousedown="event.preventDefault(); execFormat('bold')" title="Negrito (Ctrl+B)" class="p-2 hover:bg-white hover:text-[#112e51] rounded text-slate-700 text-xs transition">
+                        <i class="fa-solid fa-bold"></i>
+                    </button>
+                    <button type="button" onmousedown="event.preventDefault(); execFormat('italic')" title="Itálico (Ctrl+I)" class="p-2 hover:bg-white hover:text-[#112e51] rounded text-slate-700 text-xs transition">
+                        <i class="fa-solid fa-italic"></i>
+                    </button>
+                    <button type="button" onmousedown="event.preventDefault(); execFormat('underline')" title="Sublinhado (Ctrl+U)" class="p-2 hover:bg-white hover:text-[#112e51] rounded text-slate-700 text-xs transition">
+                        <i class="fa-solid fa-underline"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center bg-slate-100 rounded-md p-0.5 border border-slate-200">
+                    <button type="button" onmousedown="event.preventDefault(); execFormat('justifyLeft')" title="Alinhar à Esquerda" class="p-2 hover:bg-white hover:text-[#112e51] rounded text-slate-700 text-xs transition">
+                        <i class="fa-solid fa-align-left"></i>
+                    </button>
+                    <button type="button" onmousedown="event.preventDefault(); execFormat('justifyCenter')" title="Centralizar" class="p-2 hover:bg-white hover:text-[#112e51] rounded text-slate-700 text-xs transition">
+                        <i class="fa-solid fa-align-center"></i>
+                    </button>
+                    <button type="button" onmousedown="event.preventDefault(); execFormat('justifyFull')" title="Justificar Texto" class="p-2 hover:bg-white hover:text-[#112e51] rounded text-slate-700 text-xs transition">
+                        <i class="fa-solid fa-align-justify"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center bg-slate-100 rounded-md p-0.5 border border-slate-200">
+                    <button type="button" onmousedown="event.preventDefault(); execFormat('insertOrderedList')" title="Lista Numerada" class="p-2 hover:bg-white hover:text-[#112e51] rounded text-slate-700 text-xs transition">
+                        <i class="fa-solid fa-list-ol"></i>
+                    </button>
+                    <button type="button" onmousedown="event.preventDefault(); execFormat('insertUnorderedList')" title="Lista com Marcadores" class="p-2 hover:bg-white hover:text-[#112e51] rounded text-slate-700 text-xs transition">
+                        <i class="fa-solid fa-list-ul"></i>
+                    </button>
+                </div>
+
+                <div class="h-5 w-[1px] bg-slate-300 mx-1 hidden md:block"></div>
+
+                <!-- Multipage & Response Insertion Actions -->
+                <button type="button" onclick="addNewPage()" class="flex items-center gap-1.5 bg-[#112e51] hover:bg-[#1a4375] text-white text-xs font-semibold px-3 py-2 rounded-md shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-file-circle-plus text-[#fdb81e]"></i>
+                    <span>+ Nova Página</span>
+                </button>
+
+                <button type="button" onclick="insertResponseBlock()" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-[#112e51] border border-amber-300 text-xs font-semibold px-3 py-2 rounded-md transition cursor-pointer">
+                    <i class="fa-solid fa-reply-all text-amber-700"></i>
+                    <span>+ Inserir Bloco de Resposta</span>
+                </button>
+            </div>
+
+            <!-- Export, Copy, Save & Reset Actions -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="copyFullDocument()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3 py-2 rounded-md shadow-sm transition cursor-pointer" title="Copia todo o texto limpo para colar no Discord, Fórum ou Docs">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copiar Texto</span>
+                </button>
+
+                <button type="button" onclick="exportTxtFile()" class="flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-medium px-2.5 py-2 rounded-md transition cursor-pointer" title="Baixar arquivo de texto (.txt)">
+                    <i class="fa-solid fa-file-arrow-down text-slate-600"></i>
+                    <span class="hidden sm:inline">.TXT</span>
+                </button>
+
+                <button type="button" onclick="window.print()" class="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-2 rounded-md shadow-sm transition cursor-pointer" title="Imprimir ou Salvar como PDF Oficial">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Imprimir / PDF</span>
+                </button>
+
+                <button type="button" onclick="openResetModal()" class="flex items-center gap-1 bg-white hover:bg-red-50 text-red-700 border border-slate-300 hover:border-red-300 text-xs font-medium px-2.5 py-2 rounded-md transition cursor-pointer" title="Restaurar texto original">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HELPER BANNER (HIDDEN ON PRINT) -->
+    <div class="no-print max-w-[816px] mx-auto mt-4 px-3 sm:px-0">
+        <div class="bg-[#112e51]/95 text-slate-100 rounded-md px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm border border-[#112e51]">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-[#fdb81e]"></i>
+                <span>Clique diretamente em qualquer texto, campo ou resposta nas folhas abaixo para editar. Use <strong>+ Nova Página</strong> ou <strong>+ Inserir Bloco de Resposta</strong> para expandir o relatório.</span>
+            </div>
+            <button type="button" onclick="fillTodayDate()" class="text-[#fdb81e] hover:underline font-semibold whitespace-nowrap cursor-pointer">
+                <i class="fa-regular fa-calendar-check mr-1"></i>Preencher Data de Hoje
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN DOCUMENT PAGES WORKSPACE -->
+    <main id="pages-container" class="pb-16 px-2 sm:px-4">
+        <!-- Pages are rendered dynamically and persisted in LocalStorage -->
+    </main>
+
+    <!-- FLOATING ADD PAGE BUTTON AT BOTTOM (HIDDEN ON PRINT) -->
+    <div class="no-print max-w-[816px] mx-auto mb-12 px-3 sm:px-0 flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="addNewPage()" class="flex items-center gap-2 bg-white hover:bg-slate-50 text-[#112e51] border-2 border-dashed border-[#112e51]/40 hover:border-[#112e51] font-semibold text-xs px-5 py-3 rounded-lg shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-plus"></i>
+            <span>Adicionar Nova Página de Continuação / Respostas</span>
+        </button>
+        <button type="button" onclick="insertResponseBlock()" class="flex items-center gap-2 bg-[#112e51] hover:bg-[#1a4375] text-white font-semibold text-xs px-5 py-3 rounded-lg shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-pen-to-square text-[#fdb81e]"></i>
+            <span>Adicionar Seção de Resposta / Manifestação</span>
+        </button>
+    </div>
+
+    <!-- TOAST NOTIFICATION (HIDDEN ON PRINT) -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#0b2239] text-white border border-[#fdb81e] px-4 py-3 rounded-lg shadow-xl flex items-center gap-3 text-xs font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-[#fdb81e] text-base"></i>
+            <span id="toast-message">Ação concluída com sucesso!</span>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL FOR RESET (NO window.confirm) -->
+    <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 shadow-2xl border-t-4 border-[#112e51]">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Restaurar Documento Original?</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                        Isso apagará suas edições locais e restaurará o texto original da <strong>Representação da Promotoria (Processo CID-2026-4419-DOJ)</strong>.
+                    </p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmResetDocument()" class="px-4 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-md transition cursor-pointer">
+                    Sim, Restaurar Original
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'doj_prosecutor_report_v1';
+
+        // Custom SVG Official DOJ Seal
+        const DOJ_SEAL_SVG = `
+            <svg width="68" height="68" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                <!-- Outer Navy & Gold Rings -->
+                <circle cx="60" cy="60" r="57" fill="#112e51" stroke="#b5892e" stroke-width="3"/>
+                <circle cx="60" cy="60" r="51" fill="none" stroke="#fdb81e" stroke-width="1" stroke-dasharray="2 2"/>
+                <circle cx="60" cy="60" r="38" fill="#0b2239" stroke="#b5892e" stroke-width="1.5"/>
+                <!-- Decorative Stars -->
+                <circle cx="60" cy="14" r="1.8" fill="#fdb81e"/>
+                <circle cx="38" cy="19" r="1.5" fill="#fdb81e"/>
+                <circle cx="82" cy="19" r="1.5" fill="#fdb81e"/>
+                <circle cx="60" cy="106" r="1.8" fill="#fdb81e"/>
+                <circle cx="38" cy="101" r="1.5" fill="#fdb81e"/>
+                <circle cx="82" cy="101" r="1.5" fill="#fdb81e"/>
+                <!-- Scales of Justice & Shield Emblem -->
+                <path d="M60 30V84" stroke="#fdb81e" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M46 84H74" stroke="#fdb81e" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M36 44H84" stroke="#fdb81e" stroke-width="2" stroke-linecap="round"/>
+                <!-- Left Scale Pan -->
+                <path d="M36 44L29 60H43L36 44Z" stroke="#fdb81e" stroke-width="1.4" fill="rgba(253,184,30,0.15)"/>
+                <path d="M28 60C28 64.5 44 64.5 44 60" stroke="#fdb81e" stroke-width="1.8" fill="none"/>
+                <!-- Right Scale Pan -->
+                <path d="M84 44L77 60H91L84 44Z" stroke="#fdb81e" stroke-width="1.4" fill="rgba(253,184,30,0.15)"/>
+                <path d="M76 60C76 64.5 92 64.5 92 60" stroke="#fdb81e" stroke-width="1.8" fill="none"/>
+                <!-- Central Federal Shield -->
+                <path d="M51 49H69V61C69 68 60 73 60 73C60 73 51 68 51 61V49Z" fill="#112e51" stroke="#fdb81e" stroke-width="1.5"/>
+                <path d="M51 54H69" stroke="#fdb81e" stroke-width="1.2"/>
+                <path d="M56 54V70M60 54V72M64 54V70" stroke="#fdb81e" stroke-width="1"/>
+            </svg>
+        `;
+
+        // Default Initial Document Structure (2 Pages: Representation + Penalty/Conclusion/Signature + Response Section)
+        function getDefaultState() {
+            return {
+                meta: {
+                    investigado: "Andrew Varkov",
+                    vitima: "Charles Whitmore",
+                    processo: "CID-2026-4419-DOJ",
+                    local: "Biscayne Bank — Washington, D.C.",
+                    classificacao: "AUTOS OFICIAIS • USO RESTRITO DO JUÍZO",
+                    promotoria: "",
+                    data: ""
+                },
+                pages: [
+                    {
+                        id: "page-1",
+                        isFirstPage: true,
+                        bodyHtml: `
+                            <h2 class="section-heading">I — DA IMPUTAÇÃO PRINCIPAL: HOMICÍDIO DE PRIMEIRO GRAU</h2>
+                            <p>A promotoria sustenta que a conduta atribuída a Andrew Varkov apresenta elementos compatíveis com homicídio de primeiro grau, considerando a violência empregada contra a vítima, a natureza do instrumento utilizado e a posterior subtração de um dispositivo de armazenamento pertencente a Charles Whitmore.</p>
+                            <p>As gravações de segurança registraram o investigado desferindo golpes com um martelo contra a região craniana da vítima, produzindo lesões fatais. A análise necroscópica confirmou traumatismo cranioencefálico grave, enquanto o exame laboratorial identificou material biológico compatível com o perfil genético de Charles Whitmore no instrumento apreendido.</p>
+                            <p>Além da agressão, as gravações registraram a retirada de um dispositivo de armazenamento da pasta da vítima, seguida da saída do suspeito do estabelecimento.</p>
+                            <p>A promotoria considera que a sequência dos acontecimentos permite investigar a hipótese de que a violência tenha sido empregada para viabilizar a subtração do bem, hipótese que, se comprovada, caracteriza a prática de roubo com resultado morte, enquadrável na modalidade de homicídio de primeiro grau prevista na legislação do RPG.</p>
+
+                            <h2 class="section-heading">II — DO ROUBO COM EMPREGO DE ARMA MORTAL</h2>
+                            <p>A utilização de um martelo para desferir golpes contra a região craniana da vítima, seguida da retirada de um bem de sua propriedade, constitui fundamento para a acusação de roubo com emprego de arma mortal, desde que demonstrada a conexão entre a violência e a subtração.</p>
+                            <p>O instrumento utilizado não foi empregado de maneira meramente intimidatória: foi utilizado em uma agressão de intensidade suficiente para provocar a morte da vítima.</p>
+                            <p>A retirada do dispositivo imediatamente após a agressão constitui elemento circunstancial relevante para a reconstrução da finalidade da conduta.</p>
+                            <p>A promotoria requer que seja considerada a classificação de roubo com arma mortal, cuja previsão no regulamento do RPG admite pena de até prisão perpétua.</p>
+
+                            <h2 class="section-heading">III — DA SUBTRAÇÃO DO DISPOSITIVO DE ARMAZENAMENTO</h2>
+                            <p>Independentemente do enquadramento como roubo, a retirada do dispositivo de armazenamento constitui uma conduta patrimonial que deverá ser apreciada pelo juízo.</p>
+                            <p>A ausência de recuperação do objeto e a inexistência de informações conclusivas sobre seu conteúdo reforçam a necessidade de aprofundamento investigativo.</p>
+                            <p>Subsidiariamente, caso não seja reconhecida a configuração de roubo, requer-se o enquadramento da subtração como furto, observada a classificação correspondente ao valor do objeto e às circunstâncias comprovadas.</p>
+
+                            <h2 class="section-heading">IV — DA TENTATIVA DE EVASÃO E DO RISCO PROCESSUAL</h2>
+                            <p>Após a expedição dos mandados judiciais, Andrew Varkov foi localizado nas proximidades de um portão de embarque do Aeroporto Internacional de Miami, tendo adquirido passagem aérea com destino ao exterior.</p>
+                            <p>A circunstância demonstra possível intenção de deixar o território nacional enquanto respondia à investigação, constituindo elemento relevante para a avaliação do risco de fuga e para a manutenção da prisão preventiva.</p>
+                            <p>A promotoria considera a conduta posterior especialmente relevante para a análise da necessidade de custódia cautelar e para a avaliação da postura do investigado diante da persecução penal.</p>
+                        `
+                    },
+                    {
+                        id: "page-2",
+                        isFirstPage: false,
+                        hasSignature: true,
+                        bodyHtml: `
+                            <h2 class="section-heading">V — DO REQUERIMENTO DE PENA</h2>
+                            <p>Diante da gravidade dos fatos, da violência empregada, da morte da vítima, da utilização de instrumento potencialmente letal e da subtração posterior de bem pertencente à vítima, a promotoria requer:</p>
+                            <ol>
+                                <li>O reconhecimento da imputação de homicídio de primeiro grau, caso comprovada a hipótese de homicídio durante a prática de roubo ou a existência de premeditação;</li>
+                                <li>O reconhecimento do roubo com emprego de arma mortal, caso demonstrada a relação entre a violência e a subtração;</li>
+                                <li>Subsidiariamente, o reconhecimento do furto qualificado, conforme o valor e as circunstâncias comprovadas;</li>
+                                <li>A consideração da tentativa de evasão como elemento relevante para a manutenção da prisão preventiva;</li>
+                                <li>A aplicação da pena máxima prevista no regulamento do RPG para o homicídio de primeiro grau, qual seja, morte ou prisão perpétua sem possibilidade de liberdade condicional, conforme a modalidade de condenação admitida pelo juízo.</li>
+                            </ol>
+
+                            <h2 class="section-heading">VI — DA CONCLUSÃO</h2>
+                            <p>A promotoria entende que a conduta investigada ultrapassa a prática isolada de homicídio, apresentando também elementos de um possível crime patrimonial cometido mediante violência letal.</p>
+                            <p>A morte de Charles Whitmore, a subtração do dispositivo de armazenamento e a posterior tentativa de deixar o país devem ser apreciadas em conjunto, respeitando-se a individualização das condutas e a necessidade de comprovação dos elementos de cada imputação.</p>
+                            <p>Requer-se, portanto, o reconhecimento da maior gravidade penal juridicamente sustentada pelas provas, sem prejuízo da apreciação das teses defensivas e da decisão final do juízo.</p>
+                        `,
+                        responsesHtml: `
+                            <div class="response-block defense-theme" data-response-block>
+                                <div class="flex items-center justify-between gap-2 mb-2 border-b border-amber-200 pb-1.5">
+                                    <div class="font-sans text-xs font-bold uppercase tracking-wider text-[#112e51]" contenteditable="true">
+                                        VII — MANIFESTAÇÃO / RESPOSTA PROCESSUAL (DEFESA, RÉPLICA OU DESPACHO)
+                                    </div>
+                                    <button type="button" onclick="removeResponseBlock(this)" class="no-print text-slate-400 hover:text-red-600 text-xs px-1.5 py-0.5 rounded transition cursor-pointer" title="Remover este bloco de resposta">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                                <div class="text-[11px] font-sans text-slate-600 mb-2 flex flex-wrap gap-4">
+                                    <div><strong>PARTE / AUTOR:</strong> <span contenteditable="true" data-placeholder="Ex: Defesa Técnica / Promotoria / Juízo Federal" class="px-1"></span></div>
+                                    <div><strong>PROTOCOLO / REF.:</strong> <span contenteditable="true" data-placeholder="Ex: RESP-01/2026" class="px-1"></span></div>
+                                </div>
+                                <div class="doc-serif text-[13.5px] leading-relaxed text-slate-900 min-h-[90px]" contenteditable="true" data-placeholder="Digite aqui a resposta, contestação, réplica da promotoria ou decisão judicial. Caso o texto fique extenso, você pode adicionar novas páginas na barra superior..."></div>
+                            </div>
+                        `
+                    }
+                ]
+            };
+        }
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn("Erro ao carregar rascunho:", e);
+            }
+            return getDefaultState();
+        }
+
+        function saveState() {
+            try {
+                // Sync DOM content back to appState before saving
+                syncDomToState();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const statusEl = document.getElementById('save-status');
+                if (statusEl) {
+                    statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-[10px]"></i><span>Salvo automaticamente</span>`;
+                }
+            } catch (e) {
+                console.warn("Erro ao salvar rascunho:", e);
+            }
+        }
+
+        function syncDomToState() {
+            // Sync metadata
+            const metaFields = ['investigado', 'vitima', 'processo', 'local', 'classificacao', 'promotoria', 'data'];
+            metaFields.forEach(field => {
+                const el = document.querySelector(`[data-meta="${field}"]`);
+                if (el) {
+                    appState.meta[field] = el.innerText.trim();
+                }
+            });
+
+            // Sync pages
+            const pageEls = document.querySelectorAll('.doj-page');
+            pageEls.forEach((pageEl, idx) => {
+                if (appState.pages[idx]) {
+                    const bodyContainer = pageEl.querySelector('[data-page-body]');
+                    const respContainer = pageEl.querySelector('[data-page-responses]');
+                    if (bodyContainer) appState.pages[idx].bodyHtml = bodyContainer.innerHTML;
+                    if (respContainer) appState.pages[idx].responsesHtml = respContainer.innerHTML;
+                }
+            });
+        }
+
+        function renderDocument() {
+            const container = document.getElementById('pages-container');
+            container.innerHTML = '';
+            const totalPages = appState.pages.length;
+
+            // Update top counter badge
+            const badge = document.getElementById('page-counter-badge');
+            if (badge) {
+                badge.textContent = `${totalPages} ${totalPages === 1 ? 'Página' : 'Páginas'}`;
+            }
+
+            appState.pages.forEach((page, index) => {
+                const pageNumber = index + 1;
+                const article = document.createElement('article');
+                article.className = 'doj-page';
+                article.dataset.pageIndex = index;
+
+                // Top Header (Full Letterhead on Page 1, Institutional Running Header on Page 2+)
+                let topSectionHtml = '';
+                if (page.isFirstPage) {
+                    topSectionHtml = `
+                        <div>
+                            <!-- U.S. Department of Justice Official Letterhead -->
+                            <div class="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 pb-4 border-b-2 border-[#112e51]">
+                                <div class="flex items-center gap-3.5 text-center sm:text-left">
+                                    ${DOJ_SEAL_SVG}
+                                    <div>
+                                        <div class="font-sans text-[11px] font-bold tracking-[0.18em] text-[#112e51] uppercase">
+                                            U.S. Department of Justice
+                                        </div>
+                                        <div class="font-sans text-[10px] font-semibold tracking-[0.12em] text-[#b5892e] uppercase mt-0.5">
+                                            Office of the United States Attorney • Criminal Division
+                                        </div>
+                                        <div class="font-sans text-[10px] text-slate-500 mt-1">
+                                            950 Pennsylvania Avenue, NW • Washington, D.C. 20530
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center sm:text-right font-sans">
+                                    <span class="inline-block bg-[#112e51] text-[#fdb81e] text-[9.5px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-xs" contenteditable="true" data-meta="classificacao">${escapeHtml(appState.meta.classificacao)}</span>
+                                    <div class="text-[10px] text-slate-500 mt-1.5 font-medium">
+                                        FOLHA ${pageNumber} DE ${totalPages}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Thin Gold Accent Rule -->
+                            <div class="h-[2px] bg-[#fdb81e] w-full mt-[2px] mb-5"></div>
+
+                            <!-- Main Document Title -->
+                            <div class="text-center mb-5">
+                                <h1 class="doc-serif text-lg sm:text-xl font-bold tracking-wide text-[#112e51] uppercase">
+                                    REPRESENTAÇÃO DA PROMOTORIA
+                                </h1>
+                                <p class="font-sans text-xs font-semibold tracking-[0.14em] text-slate-700 uppercase mt-1">
+                                    ENQUADRAMENTO PENAL E REQUERIMENTO DE PENA
+                                </p>
+                            </div>
+
+                            <!-- Case Metadata Box -->
+                            <div class="bg-[#f8fafc] border border-slate-300 border-l-4 border-l-[#112e51] rounded-xs p-3.5 mb-6 font-sans text-xs">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6">
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="font-bold text-[#112e51] uppercase tracking-wider shrink-0">INVESTIGADO:</span>
+                                        <span class="text-slate-900 font-semibold flex-1 px-1" contenteditable="true" data-meta="investigado">${escapeHtml(appState.meta.investigado)}</span>
+                                    </div>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="font-bold text-[#112e51] uppercase tracking-wider shrink-0">PROCESSO:</span>
+                                        <span class="text-slate-900 font-mono font-semibold flex-1 px-1" contenteditable="true" data-meta="processo" oninput="syncProcessHeader(this.innerText)">${escapeHtml(appState.meta.processo)}</span>
+                                    </div>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="font-bold text-[#112e51] uppercase tracking-wider shrink-0">VÍTIMA:</span>
+                                        <span class="text-slate-900 font-semibold flex-1 px-1" contenteditable="true" data-meta="vitima">${escapeHtml(appState.meta.vitima)}</span>
+                                    </div>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="font-bold text-[#112e51] uppercase tracking-wider shrink-0">LOCAL:</span>
+                                        <span class="text-slate-900 flex-1 px-1" contenteditable="true" data-meta="local">${escapeHtml(appState.meta.local)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    topSectionHtml = `
+                        <div>
+                            <!-- Continuation Running Header (Pages 2+) -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-5 border-b border-slate-300 font-sans text-[10.5px] text-slate-600">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-[#112e51] uppercase tracking-wider">U.S. DEPARTMENT OF JUSTICE</span>
+                                    <span>•</span>
+                                    <span>REPRESENTAÇÃO DA PROMOTORIA</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span>PROCESSO: <strong class="text-slate-900 font-mono" data-running-process>${escapeHtml(appState.meta.processo)}</strong></span>
+                                    <button type="button" onclick="deletePage(${index})" class="no-print text-red-600 hover:text-red-800 hover:bg-red-50 px-2 py-0.5 rounded text-[10px] font-semibold transition cursor-pointer" title="Excluir esta página">
+                                        <i class="fa-solid fa-xmark mr-0.5"></i> Remover Página
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Signature Block (Placed on the page marked hasSignature, or on the last page if user added pages)
+                const isLastPage = index === totalPages - 1;
+                let signatureHtml = '';
+                if (page.hasSignature || (isLastPage && !appState.pages.some(p => p.hasSignature))) {
+                    signatureHtml = `
+                        <div class="mt-8 pt-5 border-t border-slate-300 font-sans text-xs">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div>
+                                    <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#112e51] mb-1">
+                                        PROMOTORIA RESPONSÁVEL:
+                                    </div>
+                                    <div class="border-b border-slate-400 pb-1 min-h-[24px] font-serif text-sm text-slate-900 px-1" contenteditable="true" data-meta="promotoria" data-placeholder="Nome do Promotor / Procurador Federal — OAB/Bar ID">${escapeHtml(appState.meta.promotoria)}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#112e51] mb-1">
+                                        DATA:
+                                    </div>
+                                    <div class="border-b border-slate-400 pb-1 min-h-[24px] font-serif text-sm text-slate-900 px-1" contenteditable="true" data-meta="data" data-placeholder="DD/MM/AAAA — Washington, D.C.">${escapeHtml(appState.meta.data)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Official Page Footer
+                const footerHtml = `
+                    <footer class="mt-8 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 font-sans text-[10px] text-slate-500">
+                        <div class="uppercase tracking-wider">
+                            U.S. Department of Justice • Criminal Division
+                        </div>
+                        <div class="font-mono" data-footer-process>
+                            ${escapeHtml(appState.meta.processo)}
+                        </div>
+                        <div class="font-semibold text-[#112e51]">
+                            Página ${pageNumber} de ${totalPages}
+                        </div>
+                    </footer>
+                `;
+
+                article.innerHTML = `
+                    <div class="flex-1 flex flex-col">
+                        ${topSectionHtml}
+                        <div class="doc-serif doc-body flex-1" contenteditable="true" data-page-body data-placeholder="Escreva o conteúdo desta página aqui...">${page.bodyHtml || ''}</div>
+                        ${signatureHtml}
+                        <div data-page-responses>${page.responsesHtml || ''}</div>
+                    </div>
+                    ${footerHtml}
+                `;
+
+                container.appendChild(article);
+            });
+
+            attachAutoSaveListeners();
+        }
+
+        function attachAutoSaveListeners() {
+            const editables = document.querySelectorAll('[contenteditable="true"]');
+            editables.forEach(el => {
+                el.addEventListener('input', () => {
+                    saveState();
+                });
+            });
+        }
+
+        function syncProcessHeader(val) {
+            const clean = val.trim();
+            document.querySelectorAll('[data-running-process], [data-footer-process]').forEach(el => {
+                el.textContent = clean;
+            });
+        }
+
+        // Rich Text Formatting Commands
+        function execFormat(command) {
+            document.execCommand(command, false, null);
+            saveState();
+        }
+
+        // Add a New Blank Official Page
+        function addNewPage() {
+            syncDomToState();
+            const newPageNumber = appState.pages.length + 1;
+            appState.pages.push({
+                id: `page-${Date.now()}`,
+                isFirstPage: false,
+                hasSignature: false,
+                bodyHtml: `
+                    <h2 class="section-heading">CONTINUAÇÃO DOS AUTOS / ANEXO PROCESSUAL (FOLHA ${newPageNumber})</h2>
+                    <p>Espaço destinado à continuidade da representação, juntada de provas complementares, manifestação da defesa ou despacho judicial.</p>
+                `,
+                responsesHtml: ''
+            });
+            renderDocument();
+            saveState();
+            showToast(`Página ${newPageNumber} adicionada ao documento.`);
+
+            // Scroll smoothly to the newly added page
+            setTimeout(() => {
+                const pages = document.querySelectorAll('.doj-page');
+                const lastPage = pages[pages.length - 1];
+                if (lastPage) {
+                    lastPage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
+        }
+
+        // Delete an Extra Page (Page 2+)
+        function deletePage(index) {
+            if (index === 0) return;
+            syncDomToState();
+            appState.pages.splice(index, 1);
+            renderDocument();
+            saveState();
+            showToast('Página removida com sucesso.');
+        }
+
+        // Insert a Structured Response / Reply Block on the Last Page
+        function insertResponseBlock() {
+            syncDomToState();
+            const lastIdx = appState.pages.length - 1;
+            const responseCount = document.querySelectorAll('[data-response-block]').length + 1;
+            const newBlockHtml = `
+                <div class="response-block" data-response-block>
+                    <div class="flex items-center justify-between gap-2 mb-2 border-b border-slate-200 pb-1.5">
+                        <div class="font-sans text-xs font-bold uppercase tracking-wider text-[#112e51]" contenteditable="true">
+                            MANIFESTAÇÃO / RESPOSTA PROCESSUAL #${responseCount}
+                        </div>
+                        <button type="button" onclick="removeResponseBlock(this)" class="no-print text-slate-400 hover:text-red-600 text-xs px-1.5 py-0.5 rounded transition cursor-pointer" title="Remover este bloco de resposta">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <div class="text-[11px] font-sans text-slate-600 mb-2 flex flex-wrap gap-4">
+                        <div><strong>PARTE / AUTOR:</strong> <span contenteditable="true" data-placeholder="Ex: Promotoria Federal / Defesa / Juiz" class="px-1"></span></div>
+                        <div><strong>DATA / PROTOCOLO:</strong> <span contenteditable="true" data-placeholder="Ex: 27/11/2026" class="px-1"></span></div>
+                    </div>
+                    <div class="doc-serif text-[13.5px] leading-relaxed text-slate-900 min-h-[85px]" contenteditable="true" data-placeholder="Redija aqui a resposta, réplica, contrarrazões ou despacho oficial..."></div>
+                </div>
+            `;
+            appState.pages[lastIdx].responsesHtml = (appState.pages[lastIdx].responsesHtml || '') + newBlockHtml;
+            renderDocument();
+            saveState();
+            showToast('Bloco de resposta inserido no final do documento.');
+
+            setTimeout(() => {
+                const blocks = document.querySelectorAll('[data-response-block]');
+                const lastBlock = blocks[blocks.length - 1];
+                if (lastBlock) {
+                    lastBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 100);
+        }
+
+        function removeResponseBlock(btn) {
+            const block = btn.closest('[data-response-block]');
+            if (block) {
+                block.remove();
+                saveState();
+                showToast('Bloco de resposta removido.');
+            }
+        }
+
+        // Fill Current Date automatically
+        function fillTodayDate() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const formatted = `${day}/${month}/${year} — Washington, D.C.`;
+
+            const dateEl = document.querySelector('[data-meta="data"]');
+            if (dateEl) {
+                dateEl.innerText = formatted;
+                saveState();
+                showToast('Data atual preenchida no campo de assinatura.');
+            }
+        }
+
+        // Build Clean Plain Text for Discord / Fórum / Clipboard / TXT Export
+        function buildPlainTextReport() {
+            syncDomToState();
+            const m = appState.meta;
+            let lines = [];
+            lines.push("====================================================================");
+            lines.push("U.S. DEPARTMENT OF JUSTICE — OFFICE OF THE PROSECUTOR");
+            lines.push("REPRESENTAÇÃO DA PROMOTORIA");
+            lines.push("ENQUADRAMENTO PENAL E REQUERIMENTO DE PENA");
+            lines.push("====================================================================");
+            lines.push(`INVESTIGADO: ${m.investigado}`);
+            lines.push(`VÍTIMA: ${m.vitima}`);
+            lines.push(`PROCESSO: ${m.processo}`);
+            lines.push(`LOCAL: ${m.local}`);
+            lines.push("--------------------------------------------------------------------\n");
+
+            const pageEls = document.querySelectorAll('.doj-page');
+            pageEls.forEach((pageEl, i) => {
+                if (i > 0) {
+                    lines.push(`\n--- [ PÁGINA ${i + 1} DE ${pageEls.length} | PROCESSO: ${m.processo} ] ---\n`);
+                }
+                const bodyEl = pageEl.querySelector('[data-page-body]');
+                if (bodyEl) {
+                    lines.push(bodyEl.innerText.trim());
+                }
+
+                // Check if signature is on this page
+                const sigEl = pageEl.querySelector('[data-meta="promotoria"]');
+                if (sigEl) {
+                    lines.push("\n--------------------------------------------------------------------");
+                    lines.push(`PROMOTORIA RESPONSÁVEL: ${m.promotoria || '___________________________'}`);
+                    lines.push(`DATA: ${m.data || '____/____/________'}`);
+                    lines.push("--------------------------------------------------------------------");
+                }
+
+                const respEl = pageEl.querySelector('[data-page-responses]');
+                if (respEl && respEl.innerText.trim().length > 0) {
+                    lines.push("\n" + respEl.innerText.trim());
+                }
+            });
+
+            return lines.join("\n");
+        }
+
+        // Copy Full Text to Clipboard (with execCommand fallback for iframes)
+        function copyFullDocument() {
+            const text = buildPlainTextReport();
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Documento completo copiado para a área de transferência!');
+            } catch (err) {
+                showToast('Não foi possível copiar automaticamente.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Export .TXT File
+        function exportTxtFile() {
+            const text = buildPlainTextReport();
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const procName = (appState.meta.processo || 'DOJ-Relatorio').replace(/[^a-zA-Z0-9-_]/g, '_');
+            a.href = url;
+            a.download = `${procName}_Representacao_DOJ.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Arquivo .TXT exportado com sucesso!');
+        }
+
+        // Modal Controls for Reset
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetDocument() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = getDefaultState();
+            renderDocument();
+            closeResetModal();
+            showToast('Documento restaurado para o texto original.');
+        }
+
+        // Toast Feedback
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Initialize on Window Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDocument();
+        });
+    </script>
+</body>
+</html>
